@@ -12,7 +12,7 @@ import { createServer } from "http";
 import path from "path";
 import react from "@vitejs/plugin-react";
 import { createServer as createViteServer, ViteDevServer } from "vite";
-import { generateRoutes } from "../../router/generateRoutes";
+import { generateRoutes, pageFileGlobs } from "../../router/generateRoutes";
 import type { FluffyTsConfig, FluffyTsRoute } from "../../types/core-types";
 import { renderFluffyTsApp } from "../renderer";
 
@@ -24,6 +24,7 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
   const app = express();
   const server = createServer(app);
   const pagesDir = path.resolve(appRoot, config.pagesDir || "src/pages");
+  const pagesUrl = toAppUrl(appRoot, pagesDir);
   const requestedPort = config.port || 3000;
   const port = await findAvailablePort(requestedPort);
 
@@ -41,7 +42,7 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
         },
         load(id) {
           if (id === "\0fluffy-ts/client-entry") {
-            return createClientEntry(generateRoutes(pagesDir, appRoot));
+            return createClientEntry(generateRoutes(pagesDir, appRoot), pagesUrl);
           }
         },
       },
@@ -143,7 +144,7 @@ function isPortAvailable(port: number) {
  * Vite transforms this string as a virtual module, so `import.meta.glob`
  * becomes concrete imports for the app's page files.
  */
-function createClientEntry(routes: FluffyTsRoute[]) {
+function createClientEntry(routes: FluffyTsRoute[], pagesUrl: string) {
   const clientRoutes = routes.map(({ path, clientPath }) => ({
     path,
     clientPath,
@@ -153,7 +154,7 @@ function createClientEntry(routes: FluffyTsRoute[]) {
 import React from "react";
 import { hydrateRoot } from "react-dom/client";
 
-const modules = import.meta.glob("/src/pages/**/*.{js,jsx,ts,tsx}", { eager: true });
+const modules = import.meta.glob(${JSON.stringify(pageFileGlobs(pagesUrl))}, { eager: true });
 const routes = ${JSON.stringify(clientRoutes)};
 
 function matchRoute(pathname) {
@@ -198,6 +199,20 @@ async function renderDocument(url: string, appHtml: string, vite: ViteDevServer)
 </html>`;
 
   return vite.transformIndexHtml(url, html);
+}
+
+/**
+ * Turn a folder inside the app into the root-relative URL Vite serves it at,
+ * e.g. `<appRoot>/app/pages` becomes `/app/pages`.
+ */
+function toAppUrl(appRoot: string, dir: string): string {
+  const relative = path.relative(appRoot, dir);
+
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error(`pagesDir must be inside the app folder: ${dir}`);
+  }
+
+  return `/${relative.split(path.sep).join("/")}`;
 }
 
 /**
