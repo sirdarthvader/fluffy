@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 
+import { createRequire } from "node:module";
 import { intro, outro, cancel, log, spinner } from "@clack/prompts";
 import { createFluffyTsDevServer } from "@fluffy-ts/core";
 
-const version = "0.0.1-alpha.0";
+// Read at runtime so the printed version always matches the published package.
+// From dist/index.js, ../package.json is this package's manifest.
+const { version } = createRequire(import.meta.url)("../package.json") as {
+  version: string;
+};
 
 main().catch((error) => {
   cancel(error instanceof Error ? error.message : String(error));
