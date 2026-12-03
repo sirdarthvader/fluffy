@@ -52,6 +52,16 @@ async function main() {
     return process.exit(1);
   }
 
+  const outputDir = path.join(process.cwd(), projectName);
+  if ((await fs.pathExists(outputDir)) && (await fs.readdir(outputDir)).length > 0) {
+    cancel(
+      pc.red(
+        `The folder ${projectName} already exists and is not empty. Pick another name or remove it.`,
+      ),
+    );
+    return process.exit(1);
+  }
+
   // Collect fetures
   const features = await multiselect({
     message: "Select the features you want to include:",
@@ -85,7 +95,6 @@ async function main() {
 
   try {
     const templateDir = path.join(__dirname, "..", "src/template/base");
-    const outputDir = path.join(process.cwd(), projectName);
 
     await fs.copy(templateDir, outputDir);
 
