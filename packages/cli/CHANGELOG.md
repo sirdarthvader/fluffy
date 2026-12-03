@@ -1,5 +1,13 @@
 # @fluffy-ts/cli
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [f97efa7]
+- Updated dependencies [6e010b5]
+  - @fluffy-ts/core@0.0.5
+
 ## 0.0.4
 
 ### Patch Changes

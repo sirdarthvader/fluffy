@@ -1,5 +1,12 @@
 # @fluffy-ts/core
 
+## 0.0.5
+
+### Patch Changes
+
+- f97efa7: Hydrate pages from the configured `pagesDir`. The browser entry was hard-coded to `/src/pages`, so a custom folder rendered on the server but found no page in the browser.
+- 6e010b5: Ignore `*.test.*`, `*.spec.*` and `*.d.ts` files in the pages folder, so they no longer become routes or get bundled into the browser entry.
+
 ## 0.0.4
 
 ### Patch Changes
