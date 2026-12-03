@@ -26,7 +26,7 @@ export function generateRoutes(
 
       if (entry.isDirectory()) {
         walk(fullPath, routePath);
-      } else if (/\.(t|j)sx?$/.test(entry.name)) {
+      } else if (isPageFile(entry.name)) {
         const normalizedPath = convertToRoutePath(routePath);
         const relativeToRoot = path.relative(appRoot, fullPath);
 
@@ -42,6 +42,29 @@ export function generateRoutes(
 
   walk(pagesDir);
   return routes.sort(compareRoutes);
+}
+
+/**
+ * Glob patterns for page files, as Vite's `import.meta.glob` expects them.
+ *
+ * `isPageFile` below applies the same rules on the server, so the browser imports
+ * exactly the files that became routes. Keep the two in step.
+ */
+export const pageFileGlobs = (pagesUrl: string) => [
+  `${pagesUrl}/**/*.{js,jsx,ts,tsx}`,
+  `!${pagesUrl}/**/*.d.ts`,
+  `!${pagesUrl}/**/*.{test,spec}.{js,jsx,ts,tsx}`,
+];
+
+/**
+ * A page is any JS/TS file except type declarations and test files.
+ */
+function isPageFile(fileName: string): boolean {
+  return (
+    /\.(t|j)sx?$/.test(fileName) &&
+    !fileName.endsWith(".d.ts") &&
+    !/\.(test|spec)\.(t|j)sx?$/.test(fileName)
+  );
 }
 
 /**
