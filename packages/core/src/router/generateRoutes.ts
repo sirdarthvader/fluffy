@@ -41,7 +41,35 @@ export function generateRoutes(
   }
 
   walk(pagesDir);
-  return routes.sort((a, b) => b.path.split("/").length - a.path.split("/").length);
+  return routes.sort(compareRoutes);
+}
+
+/**
+ * Order routes most specific first, because matching takes the first route that fits.
+ *
+ * Segments are compared left to right: a static segment beats `:param`, which beats
+ * `*`. When one route runs out of segments first, it goes first, so `/` wins over `/*`.
+ */
+function compareRoutes(a: FluffyTsRoute, b: FluffyTsRoute): number {
+  const aSegments = a.path.split("/").filter(Boolean);
+  const bSegments = b.path.split("/").filter(Boolean);
+  const length = Math.max(aSegments.length, bSegments.length);
+
+  for (let index = 0; index < length; index++) {
+    if (index === aSegments.length) return -1;
+    if (index === bSegments.length) return 1;
+
+    const difference = segmentRank(bSegments[index]) - segmentRank(aSegments[index]);
+    if (difference !== 0) return difference;
+  }
+
+  return a.path.localeCompare(b.path);
+}
+
+function segmentRank(segment: string): number {
+  if (segment === "*") return 0;
+  if (segment.startsWith(":")) return 1;
+  return 2;
 }
 
 function convertToRoutePath(filePath: string): string {
