@@ -98,7 +98,12 @@ jobs:
 
       - name: Publish packages
         if: steps.changesets.outputs.has_changesets == 'false'
-        run: pnpm release
+        # changeset publish makes annotated tags, which need a git identity.
+        # Without one, git tag fails and Changesets still logs "New tag".
+        run: |
+          git config user.name "fluffy-ts-release-bot[bot]"
+          git config user.email "fluffy-ts-release-bot[bot]@users.noreply.github.com"
+          pnpm release
         env:
           NPM_CONFIG_PROVENANCE: true
 

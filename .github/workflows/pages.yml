@@ -16,12 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy static site
+  # Upload and deploy run as separate jobs, as in GitHub's starter workflow.
+  # In one job, deploy-pages can look the artifact up before it is listed and fail.
+  build:
+    name: Upload static site
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout
@@ -35,6 +34,15 @@ jobs:
         with:
           path: site
 
+  deploy:
+    name: Deploy static site
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
