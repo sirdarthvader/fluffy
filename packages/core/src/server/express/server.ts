@@ -57,6 +57,14 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
   app.use(vite.middlewares);
 
   app.get("*", async (req, res) => {
+    const canonicalPath = withoutTrailingSlash(req.path);
+    if (canonicalPath) {
+      const queryIndex = req.originalUrl.indexOf("?");
+      const query = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+      res.redirect(308, canonicalPath + query);
+      return;
+    }
+
     try {
       const routes = generateRoutes(pagesDir, appRoot);
       const route = matchRoute(req.path, routes);
@@ -190,6 +198,21 @@ async function renderDocument(url: string, appHtml: string, vite: ViteDevServer)
 </html>`;
 
   return vite.transformIndexHtml(url, html);
+}
+
+/**
+ * Return the path without its trailing slash, or null if it has none.
+ *
+ * `/about/` becomes `/about`, so both server matching and browser hydration see one
+ * URL per page. Leading slashes are collapsed too: `//evil.example/` must become
+ * `/evil.example`, because a Location of `//evil.example` would leave the site.
+ */
+function withoutTrailingSlash(pathname: string): string | null {
+  if (pathname === "/" || !pathname.endsWith("/")) {
+    return null;
+  }
+
+  return `/${pathname.replace(/^\/+|\/+$/g, "")}`;
 }
 
 /**
