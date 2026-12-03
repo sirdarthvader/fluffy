@@ -1,5 +1,12 @@
 # @fluffy-ts/core
 
+## 0.0.4
+
+### Patch Changes
+
+- 9d31bec: Match the most specific route first. Static segments now win over `[param]` segments, and both win over `[...catchAll]` segments, so `about.tsx` is no longer shadowed by `[id].tsx`, and a root catch-all no longer takes over `/`.
+- 5d07a5c: Redirect URLs with a trailing slash to the same path without it (308, query kept), so `/about/` renders the `/about` page instead of a 404.
+
 ## 0.0.3
 
 ### Patch Changes

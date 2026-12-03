@@ -1,5 +1,11 @@
 # @fluffy-ts/create-app
 
+## 0.0.5
+
+### Patch Changes
+
+- cd80bd8: Stop with an error when the project folder already exists and is not empty, instead of copying the template over it.
+
 ## 0.0.4
 
 ### Patch Changes
