@@ -56,6 +56,13 @@ async function run() {
       assertIncludes(clientEntry, "/src/pages/index.tsx", "page module import"),
     );
 
+    await runAsyncStep("Assert trailing slash redirects, keeping the query", () =>
+      assertRedirect(`${baseUrl}/about/?ref=smoke`, "/about?ref=smoke"),
+    );
+    await runAsyncStep("Assert trailing-slash redirect stays on this site", () =>
+      assertRedirect(`${baseUrl}//evil.example/`, "/evil.example"),
+    );
+
     console.log("\nExample app smoke test passed.");
   } finally {
     server.kill("SIGINT");
@@ -85,6 +92,17 @@ async function waitForServer(url, server, getOutput) {
   }
 
   throw new Error(`Timed out waiting for dev server:\n${getOutput()}`);
+}
+
+async function assertRedirect(url, expectedLocation) {
+  const response = await fetch(url, { redirect: "manual" });
+  const location = response.headers.get("location");
+
+  if (response.status !== 308 || location !== expectedLocation) {
+    throw new Error(
+      `Expected ${url} to redirect (308) to ${expectedLocation}, got ${response.status} ${location}`,
+    );
+  }
 }
 
 async function fetchText(url) {

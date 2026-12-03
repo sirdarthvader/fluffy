@@ -11,6 +11,7 @@
     "smoke:example": "node scripts/smoke-example-app.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
     "lint": "oxlint . --deny-warnings",
