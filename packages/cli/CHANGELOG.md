@@ -1,5 +1,14 @@
 # @fluffy-ts/cli
 
+## 0.0.4
+
+### Patch Changes
+
+- c154205: `fluffy --version` now prints the installed package version instead of a hard-coded `0.0.1-alpha.0`.
+- Updated dependencies [9d31bec]
+- Updated dependencies [5d07a5c]
+  - @fluffy-ts/core@0.0.4
+
 ## 0.0.3
 
 ### Patch Changes
