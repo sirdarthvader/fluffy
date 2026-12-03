@@ -24,6 +24,9 @@ for (const page of [
   "blog/index.tsx",
   "blog/[slug].tsx",
   "blog/latest.tsx",
+  "about.test.tsx",
+  "blog/slug.spec.ts",
+  "env.d.ts",
 ]) {
   addPage(page);
 }
@@ -50,4 +53,10 @@ test("dynamic routes win over catch-all routes", () => {
 test("exact routes win over a catch-all that also matches them", () => {
   assertBefore("/", "/*");
   assertBefore("/blog", "/*");
+});
+
+test("test files and type declarations are not routes", () => {
+  for (const notAPage of ["/about.test", "/blog/slug.spec", "/env.d"]) {
+    assert.ok(!paths.includes(notAPage), `${notAPage} should not be a route`);
+  }
 });
