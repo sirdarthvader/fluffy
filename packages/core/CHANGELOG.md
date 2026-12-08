@@ -1,5 +1,11 @@
 # @fluffy-ts/core
 
+## 0.2.0
+
+### Minor Changes
+
+- 9e1f379: Breaking: remove the `staticDir` and `ssr` options from `FluffyTsConfig`. The dev server accepted both but never read them. If you pass either to `createFluffyTsDevServer`, delete it: behavior does not change, but TypeScript now reports it as an unknown property.
+
 ## 0.1.1
 
 ### Patch Changes
