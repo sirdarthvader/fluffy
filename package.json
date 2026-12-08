@@ -29,7 +29,6 @@
     "@changesets/cli": "^2.27.12",
     "@types/express": "^5.0.0",
     "@types/react-dom": "^19.0.3",
-    "@types/react-router-dom": "^5.3.3",
     "oxlint": "^1.83.0",
     "prettier": "^3.9.7",
     "turbo": "^2.4.1",
