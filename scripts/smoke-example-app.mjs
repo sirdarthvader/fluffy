@@ -20,7 +20,7 @@ async function run() {
   const baseUrl = `http://127.0.0.1:${port}`;
   const server = spawn(
     "node",
-    ["../../packages/cli/dist/index.js", "dev", "--port", String(port)],
+    ["../../packages/cli/dist/index.js", "dev", "--port", String(port), "--trace"],
     {
       cwd: exampleAppRoot,
       stdio: ["ignore", "pipe", "pipe"],
@@ -55,6 +55,43 @@ async function run() {
     await runAsyncStep("Assert hydration entry imports the page module", () =>
       assertIncludes(clientEntry, "/src/pages/index.tsx", "page module import"),
     );
+
+    await runAsyncStep("Assert the page loads the trace panel", () =>
+      assertIncludes(html, "/@fluffy-ts/trace-panel", "trace panel script"),
+    );
+
+    const post = await fetchText(`${baseUrl}/blog/hello`);
+    await runAsyncStep("Assert a route param reaches the page", () =>
+      assertIncludes(post, "<h1>hello</h1>", "blog post page"),
+    );
+    await runAsyncStep("Assert --trace prints the request's stages", async () => {
+      await delay(200);
+      assertIncludes(output, "GET /blog/hello 200", "trace output");
+      assertIncludes(
+        output,
+        '/blog/:slug with params {"slug":"hello"}',
+        "trace output",
+      );
+    });
+
+    const noHydrate = await fetchText(`${baseUrl}/?fluffy=no-hydrate`);
+    await runAsyncStep("Assert ?fluffy=no-hydrate sends no hydration script", () => {
+      if (noHydrate.includes("/@fluffy-ts/client-entry")) {
+        throw new Error("Expected no hydration script with ?fluffy=no-hydrate");
+      }
+    });
+
+    const noSsr = await fetchText(`${baseUrl}/?fluffy=no-ssr`);
+    await runAsyncStep("Assert ?fluffy=no-ssr sends an empty root", () =>
+      assertIncludes(noSsr, '<div id="root"></div>', "page with no-ssr"),
+    );
+
+    await runAsyncStep("Assert an unknown switch is a 400", async () => {
+      const response = await fetch(`${baseUrl}/?fluffy=nope`);
+      if (response.status !== 400) {
+        throw new Error(`Expected 400 for ?fluffy=nope, got ${response.status}`);
+      }
+    });
 
     await runAsyncStep("Assert trailing slash redirects, keeping the query", () =>
       assertRedirect(`${baseUrl}/about/?ref=smoke`, "/about?ref=smoke"),
