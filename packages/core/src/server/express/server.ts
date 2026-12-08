@@ -10,11 +10,21 @@
 import express from "express";
 import { createServer } from "http";
 import path from "path";
+import { fileURLToPath } from "url";
 import react from "@vitejs/plugin-react";
 import { createServer as createViteServer, ViteDevServer } from "vite";
 import { generateRoutes, pageFileGlobs } from "../../router/generateRoutes";
+import { matchRoute } from "../../router/matchRoute";
 import type { FluffyTsConfig, FluffyTsRoute } from "../../types/core-types";
 import { renderFluffyTsApp } from "../renderer";
+
+/**
+ * The built matcher the browser entry imports. tsup writes it next to this bundle,
+ * so the server and the browser run the same matching code.
+ */
+const matchRouteModulePath = fileURLToPath(
+  new URL("./match-route.js", import.meta.url),
+);
 
 /**
  * Create a local dev server for the app in the current working directory.
@@ -38,6 +48,9 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
         resolveId(id) {
           if (id === "/@fluffy-ts/client-entry") {
             return "\0fluffy-ts/client-entry";
+          }
+          if (id === "/@fluffy-ts/match-route") {
+            return matchRouteModulePath;
           }
         },
         load(id) {
@@ -68,15 +81,15 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
 
     try {
       const routes = generateRoutes(pagesDir, appRoot);
-      const route = matchRoute(req.path, routes);
+      const match = matchRoute(req.path, routes);
 
-      if (!route) {
+      if (!match) {
         res.status(404).send("Not found");
         return;
       }
 
-      const pageModule = await vite.ssrLoadModule(route.component);
-      const { html } = await renderFluffyTsApp(pageModule, route);
+      const pageModule = await vite.ssrLoadModule(match.route.component);
+      const { html } = await renderFluffyTsApp(pageModule, match.route);
       const document = await renderDocument(req.originalUrl, html, vite);
 
       res.status(200).setHeader("Content-Type", "text/html").end(document);
@@ -153,24 +166,13 @@ function createClientEntry(routes: FluffyTsRoute[], pagesUrl: string) {
   return `
 import React from "react";
 import { hydrateRoot } from "react-dom/client";
+import { matchRoute } from "/@fluffy-ts/match-route";
 
 const modules = import.meta.glob(${JSON.stringify(pageFileGlobs(pagesUrl))}, { eager: true });
 const routes = ${JSON.stringify(clientRoutes)};
 
-function matchRoute(pathname) {
-  return routes.find((route) => routeToRegex(route.path).test(pathname));
-}
-
-function routeToRegex(routePath) {
-  const pattern = routePath
-    .replace(/\\\\/g, "/")
-    .replace(/:[^/]+/g, "[^/]+")
-    .replace(/\\*/g, ".*");
-  return new RegExp("^" + pattern + "$");
-}
-
-const route = matchRoute(window.location.pathname);
-const pageModule = route ? modules[route.clientPath] : null;
+const match = matchRoute(window.location.pathname, routes);
+const pageModule = match ? modules[match.route.clientPath] : null;
 const Page = pageModule && pageModule.default;
 
 if (!Page) {
@@ -228,25 +230,6 @@ function withoutTrailingSlash(pathname: string): string | null {
   }
 
   return `/${pathname.replace(/^\/+|\/+$/g, "")}`;
-}
-
-/**
- * Match a request path against the file-based route manifest.
- */
-function matchRoute(pathname: string, routes: FluffyTsRoute[]) {
-  return routes.find((route) => routeToRegex(route.path).test(pathname));
-}
-
-/**
- * Convert fluffy-ts's `:param` and `*` path syntax into a simple matcher.
- */
-function routeToRegex(routePath: string) {
-  const pattern = routePath
-    .replace(/\\/g, "/")
-    .replace(/:[^/]+/g, "[^/]+")
-    .replace(/\*/g, ".*");
-
-  return new RegExp(`^${pattern}$`);
 }
 
 /**
