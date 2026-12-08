@@ -22,10 +22,28 @@ Phase 1 is successful when a developer can:
 4. See that page render on the server.
 5. See the same page hydrate in the browser.
 
+## Try It
+
+Run the example app with a trace of every request:
+
+```sh
+pnpm install
+pnpm build
+cd examples/minimal
+node ../../packages/cli/dist/index.js dev --port 3210 --trace
+```
+
+Then:
+
+1. Open `http://localhost:3210/blog/hello`. The terminal prints the request's stages: discover, match, render, document, and hydrate.
+2. Click **trace** at the bottom right of the page. Step through the same stages with Back and Next, including the source of each stage function.
+3. Add a switch to the URL: `?fluffy=no-hydrate`, `?fluffy=no-ssr`, `?fluffy=slow-js`, or `?fluffy=mismatch`. The panel marks the stage it changes and says what to look for.
+4. Run `fluffy lab match` in the app. While `labs/match.mjs` exists, the dev server uses its `matchRoute` instead of the built-in one. Write it, check it with `fluffy lab test match`, and delete the file to go back. `fluffy lab` lists all five labs.
+
 ## Packages
 
 - `@fluffy-ts/core`: framework runtime, routing, SSR, and hydration.
-- `@fluffy-ts/cli`: developer commands such as `fluffy dev`.
+- `@fluffy-ts/cli`: developer commands (`fluffy dev`, `fluffy lab`) and the trace panel.
 - `@fluffy-ts/create-app`: project scaffolding.
 
 ## Non-Goals For Now
