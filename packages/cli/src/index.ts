@@ -3,6 +3,9 @@
 import { createRequire } from "node:module";
 import { intro, outro, cancel, log, spinner } from "@clack/prompts";
 import { createFluffyTsDevServer } from "@fluffy-ts/core";
+import { runLabCommand } from "./labs";
+import { tracePanel } from "./panel/plugin";
+import { formatTrace } from "./trace";
 
 // Read at runtime so the printed version always matches the published package.
 // From dist/index.js, ../package.json is this package's manifest.
@@ -28,28 +31,41 @@ async function main() {
     return;
   }
 
-  if (command !== "dev") {
+  if (command === "dev") {
+    await runDev(args);
+  } else if (command === "lab") {
+    intro("fluffy lab");
+    await runLabCommand(args);
+  } else {
     throw new Error(`Unknown command: ${command}`);
   }
-
-  await runDev(args);
 }
 
 async function runDev(args: string[]) {
   const port = readPort(args);
+  const trace = args.includes("--trace");
   const s = spinner();
 
   intro("fluffy");
   s.start("Starting dev server");
 
-  const devServer = await createFluffyTsDevServer({ port });
+  const devServer = await createFluffyTsDevServer({
+    port,
+    vitePlugins: [tracePanel()],
+    onTrace: trace
+      ? (request) => process.stdout.write(`\n${formatTrace(request)}`)
+      : undefined,
+  });
   await devServer.listen();
 
   s.stop("Dev server started");
   if (devServer.port !== port) {
     log.warn(`Port ${port} was busy, so fluffy used ${devServer.port}.`);
   }
-  outro(`Ready at http://localhost:${devServer.port}`);
+  outro(
+    `Ready at http://localhost:${devServer.port}` +
+      (trace ? ". Each page request prints its trace here." : ""),
+  );
 }
 
 function readPort(args: string[]) {
@@ -77,7 +93,9 @@ function readPort(args: string[]) {
 function printHelp() {
   intro("fluffy");
   log.message(`Usage:
-  fluffy dev [--port <port>]
+  fluffy dev [--port <port>] [--trace]
+  fluffy lab [<stage>]
+  fluffy lab test <stage>
   fluffy --help
   fluffy --version`);
   outro("Build tiny, learn deeply.");
