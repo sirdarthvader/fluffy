@@ -9,9 +9,8 @@
     "baseUrl": ".",
     "paths": {
       "@server/*": ["src/server/*"],
-      "@client/*": ["src/client/*"],
       "@router/*": ["src/router/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

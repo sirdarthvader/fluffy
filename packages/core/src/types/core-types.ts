@@ -41,8 +41,3 @@ export interface FluffyTsConfig {
   staticDir?: string;
   ssr?: boolean;
 }
-
-export interface FluffyTsRouterProps {
-  routes: FluffyTsRoute[];
-  ssrData?: Record<string, unknown>;
-}
