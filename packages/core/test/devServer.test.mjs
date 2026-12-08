@@ -55,3 +55,80 @@ test("the browser entry does not import test files", async () => {
   const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
   assert.doesNotMatch(entry, /index\.test\.tsx/);
 });
+
+test("the browser entry imports the built hydrate function", async () => {
+  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  assert.match(entry, /from "[^"]*\/dist\/hydrate-page\.js[^"]*"/);
+});
+
+test("pages receive the route params", async () => {
+  const html = await (await fetch(`${baseUrl}/blog/hello`)).text();
+  assert.match(html, /<h1>post hello<\/h1>/);
+});
+
+test("the page embeds a trace of every stage in order", async () => {
+  const html = await (await fetch(`${baseUrl}/blog/hello`)).text();
+  const trace = readTrace(html);
+
+  assert.equal(trace.status, 200);
+  assert.equal(trace.switch, null);
+  assert.deepEqual(
+    trace.steps.map((step) => [step.stage, step.status]),
+    [
+      ["discover", "ran"],
+      ["match", "ran"],
+      ["render", "ran"],
+      ["document", "ran"],
+      ["hydrate", "pending"],
+    ],
+  );
+  assert.match(trace.steps[1].output, /\/blog\/:slug with params \{"slug":"hello"\}/);
+  assert.match(trace.steps[1].source, /function matchRoute/);
+});
+
+test("an unknown path is a 404", async () => {
+  const response = await fetch(`${baseUrl}/missing`);
+  assert.equal(response.status, 404);
+});
+
+test("?fluffy=no-hydrate sends the page without the hydration script", async () => {
+  const html = await (await fetch(`${baseUrl}/?fluffy=no-hydrate`)).text();
+  assert.match(html, /<h1>custom pages dir<\/h1>/);
+  assert.doesNotMatch(html, /@fluffy-ts\/client-entry/);
+  assert.equal(readTrace(html).steps.at(-1).status, "skipped");
+});
+
+test("?fluffy=no-ssr sends an empty root", async () => {
+  const html = await (await fetch(`${baseUrl}/?fluffy=no-ssr`)).text();
+  assert.match(html, /<div id="root"><\/div>/);
+  assert.equal(readTrace(html).steps[2].status, "skipped");
+});
+
+test("?fluffy=mismatch renders a line the browser renders differently", async () => {
+  const html = await (await fetch(`${baseUrl}/?fluffy=mismatch`)).text();
+  assert.match(html, /<p data-fluffy-switch="mismatch">Rendered on the server<\/p>/);
+});
+
+test("?fluffy=slow-js loads the hydration script late", async () => {
+  const html = await (await fetch(`${baseUrl}/?fluffy=slow-js`)).text();
+  assert.match(html, /src="\/@fluffy-ts\/client-entry\?slow"/);
+
+  const startedAt = Date.now();
+  const response = await fetch(`${baseUrl}/@fluffy-ts/client-entry?slow`);
+  assert.equal(response.status, 200);
+  assert.ok(Date.now() - startedAt >= 2900, "the script should be held back for 3 s");
+});
+
+test("an unknown switch is a 400 that lists the valid ones", async () => {
+  const response = await fetch(`${baseUrl}/?fluffy=nope`);
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /no-hydrate, no-ssr, slow-js, mismatch/);
+});
+
+function readTrace(html) {
+  const json = html.match(
+    /<script type="application\/json" id="fluffy-trace">(.*?)<\/script>/s,
+  );
+  assert.ok(json, "the page should embed the trace");
+  return JSON.parse(json[1]);
+}

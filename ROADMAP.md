@@ -25,7 +25,7 @@ A new request stage ships with all three of these, in the same phase:
 
 Constraints:
 
-- Core records the trace and supports switches and labs. The trace panel and the lab content live in separate packages.
+- Core records the trace and supports switches and labs. The trace panel and the lab content live in `@fluffy-ts/cli`, not in core.
 - Traces, the panel, switches, and labs run in `fluffy dev` only. Production output does not include them.
 - The list of stages is fixed. A lab replaces one built-in stage during development. It is not an API for adding stages.
 - Core stays small enough to read end to end.
@@ -109,6 +109,8 @@ npm reads `^0.4.0` as "below 0.5.0". Apps pick up patches automatically and take
 
 Every phase ends with a closing pull request. It marks the phase Complete, fills in its `Released:` line, and carries a minor changeset. Breaking changes inside a phase also bump the minor, so the version that closes Phase N is not always 0.N.0. The `Released:` line is the record.
 
+Phases 2 to 6 are the exception: they shipped together in one pull request and one minor release, 0.3.0. Their pull request lists are the plan that work followed.
+
 Every pull request keeps CI green on its own. When it changes a published package, it carries a changeset: patch, or minor if it breaks something. A breaking changeset starts with `Breaking:` and says what to change.
 
 ## Phase 1: First Working Vertical Slice
@@ -170,7 +172,9 @@ A developer can scaffold a fluffy-ts app, run it locally, render a file-based ro
 
 ## Phase 2: Cleanup And Route Params
 
-Status: Active
+Status: Complete
+
+Released: 0.3.0
 
 ### Goal
 
@@ -225,7 +229,9 @@ Core contains only code that runs, pages receive their route params, and new app
 
 ## Phase 3: Request Stages And Tracing
 
-Status: Planned
+Status: Complete
+
+Released: 0.3.0
 
 ### Goal
 
@@ -272,7 +278,9 @@ A request runs through a fixed list of named stages, and `fluffy dev --trace` pr
 
 ## Phase 4: Trace Panel
 
-Status: Planned
+Status: Complete
+
+Released: 0.3.0
 
 ### Goal
 
@@ -284,12 +292,12 @@ In development, a browser panel steps through the trace of the request that rend
 - The browser times hydration and adds it as the last step.
 - Each step shows the source of the stage function that ran.
 - The panel renders outside the page's React root, so it cannot cause a hydration mismatch.
-- The panel lives in its own package. Core exposes the trace and nothing about how it is shown.
+- The panel lives in `@fluffy-ts/cli`. Core exposes the trace and nothing about how it is shown.
 
 ### In Scope
 
-- A development-only way for the browser to read the trace of its own request.
-- The panel package. Provisional name: `@fluffy-ts/devtools`.
+- A development-only way for the browser to read the trace of its own request: the server embeds it in the page as JSON.
+- The panel, in `@fluffy-ts/cli`. A new package would need its own npm trusted-publishing setup before its first release.
 - The hydrate step.
 - Each stage's source, shown in its step.
 
@@ -302,14 +310,14 @@ In development, a browser panel steps through the trace of the request that rend
 ### Pull Requests
 
 1. Let the browser read its own request's trace during development.
-2. Add the panel package, with Next and Back through the server stages.
+2. Add the panel, with Next and Back through the server stages.
 3. Time hydration in the browser and add it as the last step.
 4. Show each stage's source code in its step.
 5. Close Phase 4: mark it Complete, fill in its `Released:` line, and ship a minor release.
 
 ### Verification
 
-- A test fetches a page, then its trace, and gets that request's stages.
+- A test fetches a page and reads that request's stages from its embedded trace.
 - Open `/` in `examples/minimal`, step through the panel, and confirm five steps with recorded values.
 - React reports no hydration warning while the panel is open.
 
@@ -319,7 +327,9 @@ In development, a browser panel steps through the trace of the request that rend
 
 ## Phase 5: Stage Switches
 
-Status: Planned
+Status: Complete
+
+Released: 0.3.0
 
 ### Goal
 
@@ -365,7 +375,9 @@ In development, a query parameter disables or alters one stage, so its effect on
 
 ## Phase 6: Labs
 
-Status: Planned
+Status: Complete
+
+Released: 0.3.0
 
 ### Goal
 
@@ -378,12 +390,12 @@ A developer replaces one built-in stage with their own implementation, tests it,
 - When the lab's tests pass, the app routes correctly using the lab's code.
 - Deleting the lab file returns the app to the built-in stage.
 - Every stage from Phases 3 and 4 has a lab: discover routes, match route, render, build document, and hydrate.
-- Lab content lives in its own package. Core only knows how to load a replacement for one of its fixed stages, during development.
+- Lab content lives in `@fluffy-ts/cli`. Core only knows how to load a replacement for one of its fixed stages, during development.
 
 ### In Scope
 
 - Loading a lab's stage in place of a built-in one, during development.
-- The labs package. Provisional name: `@fluffy-ts/labs`.
+- The lab starters and their cases, in `@fluffy-ts/cli`.
 - A command that adds a lab, and a command that runs its tests.
 - One lab per existing stage.
 
@@ -396,7 +408,7 @@ A developer replaces one built-in stage with their own implementation, tests it,
 ### Pull Requests
 
 1. Let `fluffy dev` load a lab's stage in place of a built-in one.
-2. Add the labs package and `fluffy lab match`, with its tests.
+2. Add `fluffy lab match`, with its tests.
 3. Add the discover routes lab.
 4. Add the render lab.
 5. Add the build document lab.

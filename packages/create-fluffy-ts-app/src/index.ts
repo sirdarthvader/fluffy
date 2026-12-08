@@ -16,10 +16,20 @@ import path from "path";
 import handlebars from "handlebars";
 import figlet from "figlet";
 import { fileURLToPath } from "url";
+import { createRequire } from "module";
 import { ProjectOptionsSchema } from "./schemas";
 
 // Add directory name helper
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// core, cli, and create-app are released with one shared version, so new apps
+// depend on the version of this scaffolder. From dist/index.js, ../package.json
+// is this package's manifest.
+const { version: fluffyVersion } = createRequire(import.meta.url)(
+  "../package.json",
+) as {
+  version: string;
+};
 
 async function main() {
   console.log("\n");
@@ -101,6 +111,7 @@ async function main() {
     // Process template files
     const templateData = {
       projectName: config.data?.projectName,
+      fluffyVersion,
       useTS: config.data?.features.includes("typescript"),
       useTailwind: config.data?.features.includes("tailwindcss"),
       useEslint: config.data?.features.includes("eslint"),

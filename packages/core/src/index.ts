@@ -6,10 +6,23 @@
  * currently promises to other packages.
  */
 export { createFluffyTsDevServer, createExpressServer } from "./server/express/server";
-export { generateRoutes } from "./router/generateRoutes";
+export { generateRoutes, routesFromFiles } from "./router/generateRoutes";
+export type { DiscoveredRoute } from "./router/generateRoutes";
+export { matchRoute } from "./router/matchRoute";
+export type { RouteMatch } from "./router/matchRoute";
+export { renderPage } from "./render/renderPage";
+export { buildDocument } from "./render/buildDocument";
+export { hydratePage } from "./render/hydratePage";
+export { LABS } from "./stages/labs";
+export { SWITCHES } from "./stages/switches";
 export type {
   FluffyTsConfig,
   FluffyTsRoute,
   GetServerProps,
+  PageProps,
   ServerPropsContext,
+  StageName,
+  SwitchName,
+  Trace,
+  TraceStep,
 } from "./types/core-types";

@@ -9,39 +9,76 @@ import path from "path";
 import { FluffyTsRoute } from "../types/core-types";
 
 /**
+ * A page file and the URL path it serves, before the server adds module paths.
+ */
+export interface DiscoveredRoute {
+  /** Page file relative to the pages folder, such as `blog/[slug].tsx`. */
+  file: string;
+  /** URL path, such as `/blog/:slug`. */
+  path: string;
+}
+
+/**
  * Walk the pages directory and return route records for every JS/TS page file.
  */
 export function generateRoutes(
   pagesDir: string,
   appRoot = process.cwd(),
 ): FluffyTsRoute[] {
-  const routes: FluffyTsRoute[] = [];
+  return toRoutes(routesFromFiles(listPageFiles(pagesDir)), pagesDir, appRoot);
+}
 
-  function walk(dir: string, base = "") {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
+/**
+ * Every page file under the pages folder, as a `/`-separated path relative to it.
+ */
+export function listPageFiles(pagesDir: string): string[] {
+  const files: string[] = [];
 
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name);
-      const routePath = path.join(base, entry.name);
+  function walk(dir: string, base: string) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const relativePath = base ? `${base}/${entry.name}` : entry.name;
 
       if (entry.isDirectory()) {
-        walk(fullPath, routePath);
+        walk(path.join(dir, entry.name), relativePath);
       } else if (isPageFile(entry.name)) {
-        const normalizedPath = convertToRoutePath(routePath);
-        const relativeToRoot = path.relative(appRoot, fullPath);
-
-        routes.push({
-          path: normalizedPath,
-          component: fullPath,
-          clientPath: `/${toPosixPath(relativeToRoot)}`,
-          isSSR: checkForSSRExport(fullPath),
-        });
+        files.push(relativePath);
       }
     }
   }
 
-  walk(pagesDir);
-  return routes.sort(compareRoutes);
+  walk(pagesDir, "");
+  return files;
+}
+
+/**
+ * Turn page files into URL paths, ordered most specific first.
+ *
+ * This is the function the discover lab replaces.
+ */
+export function routesFromFiles(files: string[]): DiscoveredRoute[] {
+  return files
+    .map((file) => ({ file, path: convertToRoutePath(file) }))
+    .sort(compareRoutes);
+}
+
+/**
+ * Add the module paths the server and the browser need to each discovered route.
+ */
+export function toRoutes(
+  discovered: DiscoveredRoute[],
+  pagesDir: string,
+  appRoot: string,
+): FluffyTsRoute[] {
+  return discovered.map(({ file, path: routePath }) => {
+    const fullPath = path.join(pagesDir, file);
+
+    return {
+      path: routePath,
+      component: fullPath,
+      clientPath: `/${toPosixPath(path.relative(appRoot, fullPath))}`,
+      isSSR: checkForSSRExport(fullPath),
+    };
+  });
 }
 
 /**
@@ -73,7 +110,7 @@ function isPageFile(fileName: string): boolean {
  * Segments are compared left to right: a static segment beats `:param`, which beats
  * `*`. When one route runs out of segments first, it goes first, so `/` wins over `/*`.
  */
-function compareRoutes(a: FluffyTsRoute, b: FluffyTsRoute): number {
+function compareRoutes(a: { path: string }, b: { path: string }): number {
   const aSegments = a.path.split("/").filter(Boolean);
   const bSegments = b.path.split("/").filter(Boolean);
   const length = Math.max(aSegments.length, bSegments.length);
@@ -100,9 +137,11 @@ function convertToRoutePath(filePath: string): string {
   const withoutIndex =
     withoutExtension === "index" ? "" : withoutExtension.replace(/\/index$/, "");
 
+  // A name cannot contain a bracket, so a long run of brackets cannot make these
+  // patterns backtrack.
   const routePath = withoutIndex
-    .replace(/\[\.\.\.(.*?)\]/g, "*")
-    .replace(/\[(.*?)\]/g, ":$1");
+    .replace(/\[\.\.\.[^[\]]*\]/g, "*")
+    .replace(/\[([^[\]]*)\]/g, ":$1");
 
   return routePath ? `/${routePath}` : "/";
 }
