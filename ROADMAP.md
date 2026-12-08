@@ -69,6 +69,8 @@ One sentence describing the user-visible capability.
 
 Status: Complete
 
+Released: 0.1.0
+
 ### Goal
 
 A developer can scaffold a fluffy-ts app, run it locally, render a file-based route on the server, and hydrate it in the browser.
