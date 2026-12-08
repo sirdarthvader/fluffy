@@ -99,6 +99,10 @@ to `main` using the release GitHub App. That version commit triggers the release
 workflow again, publishes any unpublished package versions to npm, pushes the
 release tags, and creates GitHub Releases for those tags.
 
+Versions follow the roadmap phases. All packages share one version. A change
+inside a phase is a patch, and a breaking change or a finished phase is a minor
+release. See Release Cadence in [ROADMAP.md](./ROADMAP.md).
+
 The release workflow requires:
 
 - npm trusted publishing configured for each published `@fluffy-ts/*` package
