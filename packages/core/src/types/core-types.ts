@@ -38,6 +38,4 @@ export type GetServerProps<T = any> = (context: ServerPropsContext) => Promise<T
 export interface FluffyTsConfig {
   pagesDir?: string;
   port?: number;
-  staticDir?: string;
-  ssr?: boolean;
 }
