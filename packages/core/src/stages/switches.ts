@@ -50,7 +50,8 @@ export function parseSwitch(
   }
 
   return {
-    error: `Unknown switch ?fluffy=${String(value)}. Valid switches: ${Object.keys(SWITCHES).join(", ")}.`,
+    // The value is not echoed back, so the response never contains request input.
+    error: `Unknown ?fluffy= switch. Valid switches: ${Object.keys(SWITCHES).join(", ")}.`,
   };
 }
 

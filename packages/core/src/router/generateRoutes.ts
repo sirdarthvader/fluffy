@@ -137,9 +137,11 @@ function convertToRoutePath(filePath: string): string {
   const withoutIndex =
     withoutExtension === "index" ? "" : withoutExtension.replace(/\/index$/, "");
 
+  // A name cannot contain a bracket, so a long run of brackets cannot make these
+  // patterns backtrack.
   const routePath = withoutIndex
-    .replace(/\[\.\.\.(.*?)\]/g, "*")
-    .replace(/\[(.*?)\]/g, ":$1");
+    .replace(/\[\.\.\.[^[\]]*\]/g, "*")
+    .replace(/\[([^[\]]*)\]/g, ":$1");
 
   return routePath ? `/${routePath}` : "/";
 }
