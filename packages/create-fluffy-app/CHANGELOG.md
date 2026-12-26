@@ -1,5 +1,11 @@
 # @fluffy-ts/create-app
 
+## 0.4.0
+
+### Minor Changes
+
+- 6e95d07: Use the name fluffy everywhere except the npm package names. Breaking: `createFluffyTsDevServer`, `FluffyTsConfig` and `FluffyTsRoute` are now `createFluffyDevServer`, `FluffyConfig` and `FluffyRoute`.
+
 ## 0.3.0
 
 ### Minor Changes

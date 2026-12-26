@@ -1,6 +1,6 @@
 {
   "name": "@fluffy-ts/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Core runtime for fluffy, including routing, SSR, hydration, and the development server.",
   "homepage": "https://sirdarthvader.github.io/fluffy/",

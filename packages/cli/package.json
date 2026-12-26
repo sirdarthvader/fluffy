@@ -1,6 +1,6 @@
 {
   "name": "@fluffy-ts/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Command-line interface for developing fluffy applications.",
   "homepage": "https://sirdarthvader.github.io/fluffy/",
