@@ -33,12 +33,12 @@ const { version: fluffyVersion } = createRequire(import.meta.url)(
 
 async function main() {
   console.log("\n");
-  console.log(mind(figlet.textSync("Create fluffy-ts App", { font: "Big Money-ne" })));
-  console.log(pc.cyan(" 🐶  Welcome to Create fluffy-ts App!  🐶\n"));
+  console.log(mind(figlet.textSync("Create fluffy App", { font: "Big Money-ne" })));
+  console.log(pc.cyan(" 🐶  Welcome to Create fluffy App!  🐶\n"));
   console.log(pc.cyan(" The comfiest way to build your next web app!"));
   console.log(
     pc.gray(
-      "Create fluffy-ts App is a CLI tool that helps you scaffold a new project with your favorite tools and configurations.",
+      "Create fluffy App is a CLI tool that helps you scaffold a new project with your favorite tools and configurations.",
     ),
   );
 
@@ -47,7 +47,7 @@ async function main() {
     projectNameArg ??
     (await text({
       message: "Enter your project name:",
-      placeholder: "my-fluffy-ts-app",
+      placeholder: "my-fluffy-app",
       validate: validateProjectName,
     }));
 

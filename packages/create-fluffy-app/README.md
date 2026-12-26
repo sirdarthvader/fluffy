@@ -4,7 +4,7 @@
 - Possible structure for now
 
 ```sh
-pnpm dlx @fluffy-ts/create-app@latest my-fluffy-ts-app
+pnpm dlx @fluffy-ts/create-app@latest my-fluffy-app
 ```
 
 ```

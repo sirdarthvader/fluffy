@@ -1,7 +1,7 @@
 // Started as a child process by devServer.test.mjs, which kills it when done.
-import { createFluffyTsDevServer } from "../../../dist/index.js";
+import { createFluffyDevServer } from "../../../dist/index.js";
 
-const devServer = await createFluffyTsDevServer({
+const devServer = await createFluffyDevServer({
   pagesDir: "app/pages",
   port: Number(process.argv[2]),
 });

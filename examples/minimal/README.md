@@ -1,6 +1,6 @@
 # Example App
 
-This app is the permanent Phase 1 fixture for fluffy-ts.
+This app is the permanent Phase 1 fixture for fluffy.
 
 It should stay small until the framework is stable:
 

@@ -5,7 +5,7 @@ import { buildDocument } from "../render/buildDocument";
 import { describeSize, type Stage } from "./stage";
 
 /** URL of the generated browser entry that hydrates the page. */
-export const CLIENT_ENTRY = "/@fluffy-ts/client-entry";
+export const CLIENT_ENTRY = "/@fluffy/client-entry";
 
 export const documentStage: Stage<typeof buildDocument> = {
   name: "document",

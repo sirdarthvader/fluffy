@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module";
 import { intro, outro, cancel, log, spinner } from "@clack/prompts";
-import { createFluffyTsDevServer } from "@fluffy-ts/core";
+import { createFluffyDevServer } from "@fluffy-ts/core";
 import { runLabCommand } from "./labs";
 import { tracePanel } from "./panel/plugin";
 import { formatTrace } from "./trace";
@@ -49,7 +49,7 @@ async function runDev(args: string[]) {
   intro("fluffy");
   s.start("Starting dev server");
 
-  const devServer = await createFluffyTsDevServer({
+  const devServer = await createFluffyDevServer({
     port,
     vitePlugins: [tracePanel()],
     onTrace: trace

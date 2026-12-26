@@ -1,5 +1,5 @@
 {
-  "name": "fluffy-ts",
+  "name": "fluffy",
   "private": true,
   "description": "A learning-focused React framework for understanding routing, SSR, and hydration.",
   "homepage": "https://sirdarthvader.github.io/fluffy/",
@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "turbo run dev --parallel",
     "predev:example": "node scripts/build-framework.mjs",
-    "dev:example": "pnpm --silent --filter fluffy-ts-example-app dev",
+    "dev:example": "pnpm --silent --filter fluffy-example-app dev",
     "smoke:example": "node scripts/smoke-example-app.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",

@@ -1,14 +1,14 @@
-# fluffy-ts
+# fluffy
 
-fluffy-ts is a learning-focused React framework that demonstrates how file-based routing, server rendering, and browser hydration fit together.
+fluffy is a learning-focused React framework that demonstrates how file-based routing, server rendering, and browser hydration fit together.
 
-It is intentionally small. fluffy-ts uses Vite for bundling and dev-server plumbing so the project can focus on the framework layer: routing conventions, the SSR pipeline, hydration, the CLI, and project scaffolding.
+It is intentionally small. fluffy uses Vite for bundling and dev-server plumbing so the project can focus on the framework layer: routing conventions, the SSR pipeline, hydration, the CLI, and project scaffolding.
 
 Website: [sirdarthvader.github.io/fluffy](https://sirdarthvader.github.io/fluffy/)
 
 ## Project Status
 
-fluffy-ts is being revived from an early prototype. The current goal is not to compete with production frameworks; it is to build one complete, understandable vertical slice.
+fluffy is being revived from an early prototype. The current goal is not to compete with production frameworks; it is to build one complete, understandable vertical slice.
 
 The first milestone is documented in [ROADMAP.md](./ROADMAP.md).
 
@@ -48,7 +48,7 @@ Then:
 
 ## Non-Goals For Now
 
-fluffy-ts is not trying to implement every modern framework feature. These are intentionally out of scope for the first phase:
+fluffy is not trying to implement every modern framework feature. These are intentionally out of scope for the first phase:
 
 - React Server Components
 - static site generation
@@ -129,4 +129,4 @@ The release workflow requires:
 
 ## Why This Exists
 
-Frameworks can feel mysterious because many concepts arrive bundled together. fluffy-ts is a place to pull those concepts apart, implement them deliberately, and write about each phase as it becomes real.
+Frameworks can feel mysterious because many concepts arrive bundled together. fluffy is a place to pull those concepts apart, implement them deliberately, and write about each phase as it becomes real.

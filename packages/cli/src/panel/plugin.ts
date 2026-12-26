@@ -3,14 +3,14 @@
  */
 import { fileURLToPath } from "node:url";
 
-const PANEL_URL = "/@fluffy-ts/trace-panel";
+const PANEL_URL = "/@fluffy/trace-panel";
 
 /** dist/panel.js, which tsup builds next to this bundle. */
 const panelPath = fileURLToPath(new URL("./panel.js", import.meta.url));
 
 export function tracePanel() {
   return {
-    name: "fluffy-ts-trace-panel",
+    name: "fluffy-trace-panel",
     resolveId(id: string) {
       return id === PANEL_URL ? panelPath : undefined;
     },
