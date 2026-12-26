@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="fluffy is a learning-focused React framework for understanding file-based routing, server rendering, and hydration."
+      content="fluffy is a learning-focused React framework that shows each stage of a page request, lets you switch stages off, and lets you replace them with your own code."
     />
     <title>fluffy</title>
     <link rel="stylesheet" href="./styles.css" />
@@ -17,8 +17,10 @@
         <span>fluffy</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#learn">Learn</a>
-        <a href="#phase-1">Phase 1</a>
+        <a href="#stages">Stages</a>
+        <a href="#trace">Trace</a>
+        <a href="#switches">Switches</a>
+        <a href="#labs">Labs</a>
         <a href="#packages">Packages</a>
         <a href="#roadmap">Roadmap</a>
         <a href="https://www.npmjs.com/org/fluffy-ts">npm</a>
@@ -32,13 +34,13 @@
           <p class="eyebrow">React framework, built in public</p>
           <h1>Learn how routing, SSR, and hydration fit together.</h1>
           <p class="lead">
-            fluffy is a small framework project built to teach the moving pieces behind
-            modern React frameworks without trying to become the next production
-            mega-framework.
+            fluffy is a small React framework for learning. See every stage of a page
+            request, switch a stage off to see what it does, then replace it with your
+            own code.
           </p>
           <div class="hero-actions" aria-label="Primary actions">
-            <a class="button primary" href="#phase-1">Read the phase notes</a>
-            <a class="button secondary" href="#try-it">Try the packages</a>
+            <a class="button primary" href="#stages">See the stages</a>
+            <a class="button secondary" href="#labs">Try a lab</a>
           </div>
         </div>
 
@@ -55,87 +57,147 @@ pnpm dev</code></pre>
               @fluffy-ts/create-app@latest my-app</code
             >.
           </p>
-        </div>
-      </section>
-
-      <section class="section" id="learn">
-        <div class="section-heading">
-          <p class="eyebrow">What this teaches</p>
-          <h2>The framework path, one request at a time.</h2>
-        </div>
-        <div class="request-flow" aria-label="Request lifecycle">
-          <ol class="flow-rail">
-            <li class="flow-node">
-              <span class="flow-count">01</span>
-              <h3>Page file</h3>
-              <p><code>src/pages/index.tsx</code> exports a React component.</p>
-            </li>
-            <li class="flow-node">
-              <span class="flow-count">02</span>
-              <h3>Route</h3>
-              <p>The file path becomes a URL route and is matched on request.</p>
-            </li>
-            <li class="flow-node">
-              <span class="flow-count">03</span>
-              <h3>SSR</h3>
-              <p>React renders the matched route into an HTML document.</p>
-            </li>
-            <li class="flow-node">
-              <span class="flow-count">04</span>
-              <h3>Hydration</h3>
-              <p>The browser imports the same page and makes the HTML interactive.</p>
-            </li>
-          </ol>
-
-          <div class="flow-lessons" aria-label="Learning checkpoints">
-            <article>
-              <span>Route discovery</span>
-              <p>File conventions are a framework API, not just folder structure.</p>
-            </article>
-            <article>
-              <span>Server rendering</span>
-              <p>The first response is already useful HTML before JavaScript runs.</p>
-            </article>
-            <article>
-              <span>Hydration</span>
-              <p>React reconnects event handlers to the server-rendered tree.</p>
-            </article>
-            <article>
-              <span>Client navigation</span>
-              <p>Later phases can navigate without throwing the document away.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="split-section" id="phase-1">
-        <div>
-          <p class="eyebrow">Phase 1</p>
-          <h2>First working vertical slice.</h2>
-          <p>
-            The current release proves the smallest useful loop: scaffold an app, run
-            <code>fluffy dev</code>, render a file-based route on the server, and
-            hydrate that same route in the browser.
+          <p class="registry-note">
+            If pnpm 11 stops with <code>ERR_PNPM_IGNORED_BUILDS</code>, run
+            <code>pnpm approve-builds esbuild</code>, then <code>pnpm dev</code>.
           </p>
         </div>
-        <div class="checklist" aria-label="Phase 1 status">
+      </section>
+
+      <section class="section" id="stages">
+        <div class="section-heading">
+          <p class="eyebrow">Stages</p>
+          <h2>Every page request runs through five stages.</h2>
+        </div>
+        <ol class="flow-rail" aria-label="Request stages">
+          <li class="flow-node">
+            <span class="flow-count">01</span>
+            <h3>Discover</h3>
+            <p>Turns the files in <code>src/pages</code> into a list of routes.</p>
+          </li>
+          <li class="flow-node">
+            <span class="flow-count">02</span>
+            <h3>Match</h3>
+            <p>Picks the route for the URL and reads its params.</p>
+          </li>
+          <li class="flow-node">
+            <span class="flow-count">03</span>
+            <h3>Render</h3>
+            <p>Runs the page component on the server and returns HTML.</p>
+          </li>
+          <li class="flow-node">
+            <span class="flow-count">04</span>
+            <h3>Document</h3>
+            <p>
+              Wraps that HTML in a full page with the script that loads the browser
+              code.
+            </p>
+          </li>
+          <li class="flow-node">
+            <span class="flow-count">05</span>
+            <h3>Hydrate</h3>
+            <p>Runs in the browser. React attaches event handlers to the HTML.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="split-section" id="trace">
+        <div>
+          <p class="eyebrow">Trace</p>
+          <h2>See what each stage did.</h2>
+          <p>
+            Every page in <code>fluffy dev</code> has a <strong>trace</strong> button at
+            the bottom right. Step through the request with Back and Next. Each stage
+            shows its input, output, duration and source code.
+          </p>
+          <p>To print the same trace in the terminal, add <code>--trace</code>:</p>
+          <pre class="code-block"><code>pnpm dev --trace</code></pre>
+        </div>
+        <img
+          class="screenshot"
+          src="./assets/trace-panel.png"
+          width="1800"
+          height="1120"
+          alt="The trace panel on /blog/hello. The match stage took /blog/hello and 2 routes, and returned /blog/:slug with the param slug set to hello. Its source code is shown below."
+        />
+      </section>
+
+      <section class="split-section" id="switches">
+        <div>
+          <p class="eyebrow">Switches</p>
+          <h2>Change one stage and see the effect.</h2>
+          <p>
+            Add a switch to any page URL in <code>fluffy dev</code>, or click one in the
+            trace panel. The panel marks the stage it changes and says what to look for.
+          </p>
+        </div>
+        <div class="checklist" aria-label="Stage switches">
           <div>
             <span class="status-dot"></span>
-            <p>Packages publish through Changesets and npm trusted publishing.</p>
+            <p>
+              <code>?fluffy=no-hydrate</code> leaves out the hydration script. The page
+              looks complete, but buttons do nothing.
+            </p>
           </div>
           <div>
             <span class="status-dot"></span>
-            <p>The example app acts as the permanent smoke-test fixture.</p>
+            <p>
+              <code>?fluffy=no-ssr</code> sends an empty root. The page appears only
+              after JavaScript runs.
+            </p>
           </div>
           <div>
             <span class="status-dot"></span>
-            <p>The CLI starts a Vite-powered development server.</p>
+            <p>
+              <code>?fluffy=slow-js</code> delays the hydration script by 3 seconds.
+              Buttons do nothing until it arrives.
+            </p>
           </div>
           <div>
             <span class="status-dot"></span>
-            <p>Route discovery maps <code>src/pages</code> files to URLs.</p>
+            <p>
+              <code>?fluffy=mismatch</code> renders different text on the server and in
+              the browser. React logs a hydration error.
+            </p>
           </div>
         </div>
+      </section>
+
+      <section class="split-section" id="labs">
+        <div>
+          <p class="eyebrow">Labs</p>
+          <h2>Replace a stage with your own code.</h2>
+          <p>
+            Each stage has a lab: a starter file and a set of test cases. While the file
+            exists, your app runs on your function instead of the built-in one.
+          </p>
+          <p>
+            Start with <code>match</code>, the router. The other labs are
+            <code>discover</code>, <code>render</code>, <code>document</code> and
+            <code>hydrate</code>.
+          </p>
+        </div>
+        <ol class="timeline">
+          <li>
+            <strong>Create the starter</strong>
+            <pre class="code-block"><code>pnpm fluffy lab match</code></pre>
+            <p>
+              This adds <code>labs/match.mjs</code>. Every page is now a 404, because
+              the starter never matches a route.
+            </p>
+          </li>
+          <li>
+            <strong>Write <code>matchRoute</code> and test it</strong>
+            <pre class="code-block"><code>pnpm fluffy lab test match</code></pre>
+            <p>
+              The starter passes 2 of 7 cases. When all 7 pass, your pages load again.
+            </p>
+          </li>
+          <li>
+            <strong>Go back to the built-in stage</strong>
+            <p>Delete <code>labs/match.mjs</code>.</p>
+          </li>
+        </ol>
       </section>
 
       <section class="section muted" id="packages">
@@ -154,8 +216,8 @@ pnpm dev</code></pre>
           <article>
             <h3>@fluffy-ts/cli</h3>
             <p>
-              The developer command surface. Today it exposes
-              <code>fluffy dev</code>.
+              The <code>fluffy dev</code> and <code>fluffy lab</code> commands, and the
+              trace panel.
             </p>
           </article>
           <article>
@@ -186,31 +248,13 @@ pnpm dev</code></pre>
           </li>
           <li>
             <span>Complete</span>
-            <strong>Phase 2: cleanup and route params</strong>
-            <p>
-              Unused code removed, route params passed to pages, current scaffold
-              versions.
-            </p>
+            <strong>Phase 2: route params</strong>
+            <p>Pages receive the params from their URL.</p>
           </li>
           <li>
             <span>Complete</span>
-            <strong>Phase 3: request stages and tracing</strong>
-            <p>Each request runs through named stages and leaves a trace.</p>
-          </li>
-          <li>
-            <span>Complete</span>
-            <strong>Phase 4: trace panel</strong>
-            <p>A browser panel steps through the trace of the current request.</p>
-          </li>
-          <li>
-            <span>Complete</span>
-            <strong>Phase 5: stage switches</strong>
-            <p>Query parameters disable or alter one stage during development.</p>
-          </li>
-          <li>
-            <span>Complete</span>
-            <strong>Phase 6: labs</strong>
-            <p>Replace a built-in stage with your own implementation and test it.</p>
+            <strong>Phases 3 to 6: trace, switches and labs</strong>
+            <p>Named stages, the trace panel, four switches and five labs.</p>
           </li>
           <li>
             <span>Planned</span>
@@ -232,7 +276,7 @@ pnpm dev</code></pre>
           <p>
             fluffy uses Vite instead of rebuilding bundling from scratch, chooses
             file-based routing for the first convention, keeps static generation out of
-            phase 1, and uses a real example app as the regression fixture.
+            scope for now, and uses a real example app as the regression fixture.
           </p>
           <a
             class="text-link"
