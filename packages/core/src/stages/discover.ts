@@ -3,7 +3,7 @@
  */
 import path from "path";
 import { listPageFiles, routesFromFiles, toRoutes } from "../router/generateRoutes";
-import type { FluffyTsRoute } from "../types/core-types";
+import type { FluffyRoute } from "../types/core-types";
 import { loadLab } from "./labs";
 import type { Stage, StageContext } from "./stage";
 
@@ -25,7 +25,7 @@ export const discoverStage: Stage<typeof routesFromFiles> = {
  * The routes for the browser entry, from the same function the discover stage uses,
  * so a discover lab changes both.
  */
-export async function discoverRoutes(context: StageContext): Promise<FluffyTsRoute[]> {
+export async function discoverRoutes(context: StageContext): Promise<FluffyRoute[]> {
   const lab = await loadLab<typeof routesFromFiles>(
     context.vite,
     context.appRoot,
@@ -36,7 +36,7 @@ export async function discoverRoutes(context: StageContext): Promise<FluffyTsRou
   return toRoutes((lab ?? routesFromFiles)(files), context.pagesDir, context.appRoot);
 }
 
-function listPaths(routes: FluffyTsRoute[]): string {
+function listPaths(routes: FluffyRoute[]): string {
   const shown = routes.slice(0, 5).map((route) => route.path);
   const more = routes.length - shown.length;
 

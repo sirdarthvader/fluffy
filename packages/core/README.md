@@ -1,6 +1,6 @@
 # @fluffy-ts/core
 
-Core framework runtime for fluffy-ts.
+Core framework runtime for fluffy.
 
 Phase 1 owns:
 

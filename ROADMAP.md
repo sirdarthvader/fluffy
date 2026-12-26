@@ -1,10 +1,10 @@
-# fluffy-ts Roadmap
+# fluffy Roadmap
 
-This roadmap is the source of truth for what fluffy-ts is trying to prove, what is intentionally out of scope, and what must be true before each release window.
+This roadmap is the source of truth for what fluffy is trying to prove, what is intentionally out of scope, and what must be true before each release window.
 
 ## Thesis
 
-fluffy-ts demonstrates how a React framework stitches together file-based routing, server rendering, and browser hydration, using Vite as the build and development substrate.
+fluffy demonstrates how a React framework stitches together file-based routing, server rendering, and browser hydration, using Vite as the build and development substrate.
 
 From Phase 3 on, the dev server also exposes how it handles each request. A request runs through named stages and records a trace. During development, a stage can be disabled or replaced.
 
@@ -32,7 +32,7 @@ Constraints:
 
 ## From-Scratch Boundary
 
-fluffy-ts owns the framework layer:
+fluffy owns the framework layer:
 
 - file-based routing conventions
 - route discovery
@@ -43,7 +43,7 @@ fluffy-ts owns the framework layer:
 - app scaffolding
 - documentation and release cadence
 
-fluffy-ts does not own platform plumbing:
+fluffy does not own platform plumbing:
 
 - bundling
 - TypeScript transformation
@@ -121,7 +121,7 @@ Released: 0.1.0
 
 ### Goal
 
-A developer can scaffold a fluffy-ts app, run it locally, render a file-based route on the server, and hydrate it in the browser.
+A developer can scaffold a fluffy app, run it locally, render a file-based route on the server, and hydrate it in the browser.
 
 ### Success Criteria
 
@@ -184,7 +184,7 @@ Core contains only code that runs, pages receive their route params, and new app
 
 - Every source file in `packages/core/src` is imported by a published entry point.
 - `@fluffy-ts/core` no longer depends on `react-router-dom`.
-- `FluffyTsConfig` accepts only options the dev server reads.
+- `FluffyConfig` accepts only options the dev server reads.
 - The server and the browser entry import one shared route matcher.
 - A page at `src/pages/blog/[slug].tsx` receives `params.slug` on the server and in the browser, and hydrates without a mismatch warning.
 - A freshly scaffolded app depends on the current versions of `@fluffy-ts/core` and `@fluffy-ts/cli`.
@@ -208,7 +208,7 @@ Core contains only code that runs, pages receive their route params, and new app
 ### Pull Requests
 
 1. Rewrite the roadmap around the new thesis. Docs only.
-2. Remove the unused prototype files (`route-config.ts`, `router.tsx`, `server/vite/dev-server.ts`, `client-hydration.tsx`, `entry-client.tsx`), the unused core `vite.config.ts`, the unused `FluffyTsRouterProps` type, and the `react-router-dom` dependencies.
+2. Remove the unused prototype files (`route-config.ts`, `router.tsx`, `server/vite/dev-server.ts`, `client-hydration.tsx`, `entry-client.tsx`), the unused core `vite.config.ts`, the unused router props type, and the `react-router-dom` dependencies.
 3. Remove the ignored `staticDir` and `ssr` config options. Breaking, so it ships as a minor release.
 4. Share one route matcher between the server and the browser entry, and make it return params.
 5. Pass route params to page components on the server and in the browser. Add a `blog/[slug].tsx` page to `examples/minimal`.
@@ -485,7 +485,7 @@ Status: Planned
 
 ### Goal
 
-A fluffy-ts app can be built and started in production mode.
+A fluffy app can be built and started in production mode.
 
 ### Success Criteria
 
@@ -531,7 +531,7 @@ A fluffy-ts app can be built and started in production mode.
 
 Status: Planned
 
-fluffy-ts can be considered for its first stable release, 1.0.0, when these are true:
+fluffy can be considered for its first stable release, 1.0.0, when these are true:
 
 - A new user can create an app from scratch using only the README.
 - The core route, SSR, hydration, and production build paths are covered by tests or documented verification steps.

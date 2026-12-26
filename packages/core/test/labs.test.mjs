@@ -36,6 +36,6 @@ test("the server runs the lab matcher and the trace says so", async () => {
 });
 
 test("the browser entry imports the lab matcher", async () => {
-  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  const entry = await (await fetch(`${baseUrl}/@fluffy/client-entry`)).text();
   assert.match(entry, /from "\/labs\/match\.mjs[^"]*"/);
 });

@@ -2,14 +2,14 @@
   "name": "@fluffy-ts/create-app",
   "version": "0.3.0",
   "type": "module",
-  "description": "Project scaffolder for new fluffy-ts applications.",
+  "description": "Project scaffolder for new fluffy applications.",
   "homepage": "https://sirdarthvader.github.io/fluffy/",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/sirdarthvader/fluffy",
-    "directory": "packages/create-fluffy-ts-app"
+    "directory": "packages/create-fluffy-app"
   },
   "files": [
     "dist",
@@ -23,7 +23,7 @@
     "node": ">=18.0.0"
   },
   "bin": {
-    "create-fluffy-ts-app": "./dist/index.js"
+    "create-fluffy-app": "./dist/index.js"
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean --minify",

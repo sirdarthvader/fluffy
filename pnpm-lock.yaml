@@ -108,7 +108,7 @@ importers:
         specifier: ^5.7.3
         version: 5.7.3
 
-  packages/create-fluffy-ts-app:
+  packages/create-fluffy-app:
     dependencies:
       '@clack/prompts':
         specifier: ^0.10.0

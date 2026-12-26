@@ -5,7 +5,7 @@
  * Keeping this surface small makes it easier to see what the framework
  * currently promises to other packages.
  */
-export { createFluffyTsDevServer, createExpressServer } from "./server/express/server";
+export { createFluffyDevServer, createExpressServer } from "./server/express/server";
 export { generateRoutes, routesFromFiles } from "./router/generateRoutes";
 export type { DiscoveredRoute } from "./router/generateRoutes";
 export { matchRoute } from "./router/matchRoute";
@@ -16,8 +16,8 @@ export { hydratePage } from "./render/hydratePage";
 export { LABS } from "./stages/labs";
 export { SWITCHES } from "./stages/switches";
 export type {
-  FluffyTsConfig,
-  FluffyTsRoute,
+  FluffyConfig,
+  FluffyRoute,
   GetServerProps,
   PageProps,
   ServerPropsContext,

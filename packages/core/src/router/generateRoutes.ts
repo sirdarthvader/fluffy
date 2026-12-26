@@ -1,12 +1,12 @@
 /**
- * Converts files in an app's `src/pages` directory into fluffy-ts route records.
+ * Converts files in an app's `src/pages` directory into fluffy route records.
  *
  * This is the first step in the framework pipeline:
  * page files -> route manifest -> SSR match -> browser hydration match.
  */
 import fs from "fs";
 import path from "path";
-import { FluffyTsRoute } from "../types/core-types";
+import { FluffyRoute } from "../types/core-types";
 
 /**
  * A page file and the URL path it serves, before the server adds module paths.
@@ -24,7 +24,7 @@ export interface DiscoveredRoute {
 export function generateRoutes(
   pagesDir: string,
   appRoot = process.cwd(),
-): FluffyTsRoute[] {
+): FluffyRoute[] {
   return toRoutes(routesFromFiles(listPageFiles(pagesDir)), pagesDir, appRoot);
 }
 
@@ -68,7 +68,7 @@ export function toRoutes(
   discovered: DiscoveredRoute[],
   pagesDir: string,
   appRoot: string,
-): FluffyTsRoute[] {
+): FluffyRoute[] {
   return discovered.map(({ file, path: routePath }) => {
     const fullPath = path.join(pagesDir, file);
 

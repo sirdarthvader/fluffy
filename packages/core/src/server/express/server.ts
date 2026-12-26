@@ -1,5 +1,5 @@
 /**
- * Development server for fluffy-ts apps.
+ * Development server for fluffy apps.
  *
  * Each page request runs through the server stages in `src/stages`:
  * discover → match → render → document. The browser entry then runs the last
@@ -18,9 +18,9 @@ import { hasLab, labPath } from "../../stages/labs";
 import { runStages } from "../../stages/run";
 import type { PageRequest, StageContext } from "../../stages/stage";
 import { parseSwitch, SLOW_JS_DELAY_MS } from "../../stages/switches";
-import type { FluffyTsConfig, FluffyTsRoute, Trace } from "../../types/core-types";
+import type { FluffyConfig, FluffyRoute, Trace } from "../../types/core-types";
 
-const CLIENT_ENTRY_ID = "\0fluffy-ts/client-entry";
+const CLIENT_ENTRY_ID = "\0fluffy/client-entry";
 
 /**
  * The built matcher and hydrate function the browser entry imports. tsup writes them
@@ -34,7 +34,7 @@ const builtInBrowserStages = {
 /**
  * Create a local dev server for the app in the current working directory.
  */
-export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
+export async function createFluffyDevServer(config: FluffyConfig = {}) {
   const appRoot = process.cwd();
   const app = express();
   const server = createServer(app);
@@ -50,14 +50,14 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
     plugins: [
       react(),
       {
-        name: "fluffy-ts-client-entry",
+        name: "fluffy-client-entry",
         resolveId(id) {
           // The query is dropped so `?slow` loads the same module.
           if (id.split("?")[0] === CLIENT_ENTRY) {
             return CLIENT_ENTRY_ID;
           }
-          if (id === "/@fluffy-ts/stage/match" || id === "/@fluffy-ts/stage/hydrate") {
-            const stage = id === "/@fluffy-ts/stage/match" ? "match" : "hydrate";
+          if (id === "/@fluffy/stage/match" || id === "/@fluffy/stage/hydrate") {
+            const stage = id === "/@fluffy/stage/match" ? "match" : "hydrate";
             return hasLab(appRoot, stage)
               ? labPath(appRoot, stage)
               : builtInBrowserStages[stage];
@@ -182,7 +182,7 @@ export async function createFluffyTsDevServer(config: FluffyTsConfig = {}) {
   };
 }
 
-export const createExpressServer = createFluffyTsDevServer;
+export const createExpressServer = createFluffyDevServer;
 
 /**
  * Find the requested dev-server port or the next free port after it.
@@ -239,7 +239,7 @@ function embedTrace(document: string, trace: Trace): string {
  * on `window.__fluffySteps` and as a `fluffy:step` event, for the trace panel.
  */
 function createClientEntry(
-  routes: FluffyTsRoute[],
+  routes: FluffyRoute[],
   pagesUrl: string,
   { hydrateLab }: { hydrateLab: boolean },
 ) {
@@ -251,8 +251,8 @@ function createClientEntry(
   return `
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { matchRoute } from "/@fluffy-ts/stage/match";
-import { hydratePage } from "/@fluffy-ts/stage/hydrate";
+import { matchRoute } from "/@fluffy/stage/match";
+import { hydratePage } from "/@fluffy/stage/hydrate";
 
 const modules = import.meta.glob(${JSON.stringify(pageFileGlobs(pagesUrl))}, { eager: true });
 const routes = ${JSON.stringify(clientRoutes)};
@@ -263,7 +263,7 @@ const pageModule = match ? modules[match.route.clientPath] : null;
 const Page = pageModule && pageModule.default;
 
 if (!Page) {
-  throw new Error("fluffy-ts could not find a page component for " + window.location.pathname);
+  throw new Error("fluffy could not find a page component for " + window.location.pathname);
 }
 
 const container = document.getElementById("root");

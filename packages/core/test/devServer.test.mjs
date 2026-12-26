@@ -32,12 +32,12 @@ test("renders pages from a custom pagesDir on the server", async () => {
 });
 
 test("the browser entry imports pages from the same custom pagesDir", async () => {
-  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  const entry = await (await fetch(`${baseUrl}/@fluffy/client-entry`)).text();
   assert.match(entry, /from "\/app\/pages\/index\.tsx"/);
 });
 
 test("the browser entry imports the same built matcher as the server", async () => {
-  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  const entry = await (await fetch(`${baseUrl}/@fluffy/client-entry`)).text();
   const matcherUrl = entry.match(/from "([^"]*\/dist\/match-route\.js[^"]*)"/)?.[1];
   assert.ok(matcherUrl, "the browser entry should import dist/match-route.js");
   assert.doesNotMatch(
@@ -52,12 +52,12 @@ test("the browser entry imports the same built matcher as the server", async () 
 });
 
 test("the browser entry does not import test files", async () => {
-  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  const entry = await (await fetch(`${baseUrl}/@fluffy/client-entry`)).text();
   assert.doesNotMatch(entry, /index\.test\.tsx/);
 });
 
 test("the browser entry imports the built hydrate function", async () => {
-  const entry = await (await fetch(`${baseUrl}/@fluffy-ts/client-entry`)).text();
+  const entry = await (await fetch(`${baseUrl}/@fluffy/client-entry`)).text();
   assert.match(entry, /from "[^"]*\/dist\/hydrate-page\.js[^"]*"/);
 });
 
@@ -94,7 +94,7 @@ test("an unknown path is a 404", async () => {
 test("?fluffy=no-hydrate sends the page without the hydration script", async () => {
   const html = await (await fetch(`${baseUrl}/?fluffy=no-hydrate`)).text();
   assert.match(html, /<h1>custom pages dir<\/h1>/);
-  assert.doesNotMatch(html, /@fluffy-ts\/client-entry/);
+  assert.doesNotMatch(html, /@fluffy\/client-entry/);
   assert.equal(readTrace(html).steps.at(-1).status, "skipped");
 });
 
@@ -111,10 +111,10 @@ test("?fluffy=mismatch renders a line the browser renders differently", async ()
 
 test("?fluffy=slow-js loads the hydration script late", async () => {
   const html = await (await fetch(`${baseUrl}/?fluffy=slow-js`)).text();
-  assert.match(html, /src="\/@fluffy-ts\/client-entry\?slow"/);
+  assert.match(html, /src="\/@fluffy\/client-entry\?slow"/);
 
   const startedAt = Date.now();
-  const response = await fetch(`${baseUrl}/@fluffy-ts/client-entry?slow`);
+  const response = await fetch(`${baseUrl}/@fluffy/client-entry?slow`);
   assert.equal(response.status, 200);
   assert.ok(Date.now() - startedAt >= 2900, "the script should be held back for 3 s");
 });

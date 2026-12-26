@@ -7,9 +7,9 @@
 import type { PluginOption } from "vite";
 
 /**
- * A page file after fluffy-ts has discovered it in the app's `src/pages` folder.
+ * A page file after fluffy has discovered it in the app's `src/pages` folder.
  */
-export interface FluffyTsRoute {
+export interface FluffyRoute {
   /** URL path exposed by the framework, such as `/` or `/blog/:slug`. */
   path: string;
   /** Browser import path used by the generated hydration entry. */
@@ -34,9 +34,9 @@ export interface ServerPropsContext {
 export type GetServerProps<T = any> = (context: ServerPropsContext) => Promise<T> | T;
 
 /**
- * Runtime options accepted by the fluffy-ts dev server.
+ * Runtime options accepted by the fluffy dev server.
  */
-export interface FluffyTsConfig {
+export interface FluffyConfig {
   pagesDir?: string;
   port?: number;
   /** Called with the trace of every page request, for example to print it. */

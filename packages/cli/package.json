@@ -2,7 +2,7 @@
   "name": "@fluffy-ts/cli",
   "version": "0.3.0",
   "type": "module",
-  "description": "Command-line interface for developing fluffy-ts applications.",
+  "description": "Command-line interface for developing fluffy applications.",
   "homepage": "https://sirdarthvader.github.io/fluffy/",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

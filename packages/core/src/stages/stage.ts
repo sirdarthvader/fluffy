@@ -7,7 +7,7 @@
  */
 import type { ViteDevServer } from "vite";
 import type { RouteMatch } from "../router/matchRoute";
-import type { FluffyTsRoute, StageName, SwitchName } from "../types/core-types";
+import type { FluffyRoute, StageName, SwitchName } from "../types/core-types";
 
 /**
  * One page request, filled in stage by stage.
@@ -20,9 +20,9 @@ export interface PageRequest {
   /** The `?fluffy=` switch, if any. */
   switchName: SwitchName | null;
   /** Filled in by discover. */
-  routes: FluffyTsRoute[];
+  routes: FluffyRoute[];
   /** Filled in by match. */
-  match: RouteMatch<FluffyTsRoute> | null;
+  match: RouteMatch<FluffyRoute> | null;
   /** Filled in by render: the page's HTML. */
   html: string;
   /** Filled in by document: the full HTML document. */

@@ -42,13 +42,13 @@ async function run() {
 
     const html = await fetchText(`${baseUrl}/`);
     await runAsyncStep("Assert server-rendered page HTML", () =>
-      assertIncludes(html, "<h1>fluffy-ts Example App</h1>", "server-rendered page"),
+      assertIncludes(html, "<h1>fluffy Example App</h1>", "server-rendered page"),
     );
     await runAsyncStep("Assert HTML includes hydration script", () =>
-      assertIncludes(html, "/@fluffy-ts/client-entry", "hydration script"),
+      assertIncludes(html, "/@fluffy/client-entry", "hydration script"),
     );
 
-    const clientEntry = await fetchText(`${baseUrl}/@fluffy-ts/client-entry`);
+    const clientEntry = await fetchText(`${baseUrl}/@fluffy/client-entry`);
     await runAsyncStep("Assert hydration entry calls hydrateRoot", () =>
       assertIncludes(clientEntry, "hydrateRoot", "hydration entry"),
     );
@@ -57,7 +57,7 @@ async function run() {
     );
 
     await runAsyncStep("Assert the page loads the trace panel", () =>
-      assertIncludes(html, "/@fluffy-ts/trace-panel", "trace panel script"),
+      assertIncludes(html, "/@fluffy/trace-panel", "trace panel script"),
     );
 
     const post = await fetchText(`${baseUrl}/blog/hello`);
@@ -76,7 +76,7 @@ async function run() {
 
     const noHydrate = await fetchText(`${baseUrl}/?fluffy=no-hydrate`);
     await runAsyncStep("Assert ?fluffy=no-hydrate sends no hydration script", () => {
-      if (noHydrate.includes("/@fluffy-ts/client-entry")) {
+      if (noHydrate.includes("/@fluffy/client-entry")) {
         throw new Error("Expected no hydration script with ?fluffy=no-hydrate");
       }
     });

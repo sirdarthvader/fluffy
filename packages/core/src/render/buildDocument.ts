@@ -20,7 +20,7 @@ export function buildDocument(appHtml: string, entryScript: string | null): stri
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fluffy-ts App</title>
+    <title>fluffy App</title>
   </head>
   <body>
     <div id="root">${appHtml}</div>${script}
